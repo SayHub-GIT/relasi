@@ -18,7 +18,7 @@ export default function AdminDashboard() {
   useEffect(() => {
     const adminSession = localStorage.getItem("admin_session")
     if (!adminSession) {
-      router.push("/admin/login")
+      router.push("api/admin/login")
       return
     }
 

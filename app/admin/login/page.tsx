@@ -1,13 +1,12 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
-import { verifyAdminCredentials, setAdminSession } from "@/lib/admin-auth"
+import { setAdminSession } from "@/lib/admin-auth"
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("")
@@ -21,11 +20,23 @@ export default function AdminLogin() {
     setError("")
     setLoading(true)
 
-    if (verifyAdminCredentials(email, password)) {
-      setAdminSession()
-      router.push("/admin")
-    } else {
-      setError("Invalid email or password")
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      })
+
+      const data = await res.json()
+
+      if (res.ok && data.success) {
+        setAdminSession()
+        router.push("/admin")
+      } else {
+        setError(data.message || "Invalid email or password")
+      }
+    } catch (err) {
+      setError("Something went wrong. Please try again.")
     }
 
     setLoading(false)
@@ -36,16 +47,22 @@ export default function AdminLogin() {
       <Card className="w-full max-w-md p-8">
         <div className="space-y-6">
           <div className="text-center">
-            <h1 className="text-3xl font-bold text-foreground">Admin Login</h1>
-            <p className="text-sm text-muted-foreground mt-2">Enter your credentials to access the dashboard</p>
+            <h1 className="text-3xl font-bold text-foreground">
+              Admin Login
+            </h1>
+            <p className="text-sm text-muted-foreground mt-2">
+              Enter your credentials to access the dashboard
+            </p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Email</label>
+              <label className="text-sm font-medium text-foreground">
+                Email
+              </label>
               <Input
                 type="email"
-                placeholder="admin"
+                placeholder="admin@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -53,7 +70,9 @@ export default function AdminLogin() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Password</label>
+              <label className="text-sm font-medium text-foreground">
+                Password
+              </label>
               <Input
                 type="password"
                 placeholder="••••••••"
@@ -63,7 +82,11 @@ export default function AdminLogin() {
               />
             </div>
 
-            {error && <div className="text-sm text-destructive bg-destructive/10 p-3 rounded">{error}</div>}
+            {error && (
+              <div className="text-sm text-destructive bg-destructive/10 p-3 rounded">
+                {error}
+              </div>
+            )}
 
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Logging in..." : "Login"}
@@ -71,7 +94,11 @@ export default function AdminLogin() {
           </form>
 
           <div className="text-center">
-            <Button variant="link" onClick={() => router.push("/")} className="text-sm">
+            <Button
+              variant="link"
+              onClick={() => router.push("/")}
+              className="text-sm"
+            >
               Back to Store
             </Button>
           </div>

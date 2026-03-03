@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Moon, Sun, LogOut, BarChart3 } from "lucide-react"
-import { clearAdminSessionClient } from "@/lib/admin-auth"
+import { clearAdminSession } from "@/lib/admin-auth"
 
 interface NavbarProps {
   onLoginClick: () => void
@@ -39,7 +39,7 @@ export default function Navbar({
   }
 
   const handleLogout = () => {
-    clearAdminSessionClient()
+    clearAdminSession()
     onLogoutClick()
   }
 

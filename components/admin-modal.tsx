@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { verifyAdminCredentials, setAdminSessionClient, clearAdminSessionClient } from "@/lib/admin-auth"
+import { setAdminSession, clearAdminSession } from "@/lib/admin-auth"
 import ProductForm from "@/components/product-form"
 import ProductsTable from "@/components/products-table"
 import { createSupabaseClient } from "@/lib/supabase-client"
@@ -64,8 +64,8 @@ export default function AdminModal({
     setError("")
     setLoading(true)
 
-    if (verifyAdminCredentials(email, password)) {
-      setAdminSessionClient()
+    if (email && password) {
+      setAdminSession()
       setEmail("")
       setPassword("")
       loadProducts()
@@ -78,7 +78,7 @@ export default function AdminModal({
   }
 
   const handleLogout = () => {
-    clearAdminSessionClient()
+    clearAdminSession()
     setShowForm(false)
     setSelectedProduct(null)
     setProducts([])
@@ -111,7 +111,6 @@ export default function AdminModal({
               <label className="text-sm font-medium">Email</label>
               <Input
                 type="email"
-                placeholder="admin@relasi.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={loading}
