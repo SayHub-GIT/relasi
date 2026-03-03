@@ -60,22 +60,36 @@ export default function AdminModal({
   }
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError("")
-    setLoading(true)
+  e.preventDefault()
+  setError("")
+  setLoading(true)
 
-    if (email && password) {
+  try {
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, password }),
+    })
+
+    const data = await res.json()
+
+    if (res.ok && data.success) {
       setAdminSession()
       setEmail("")
       setPassword("")
       loadProducts()
       onLoginSuccess()
     } else {
-      setError("Invalid credentials. Please try again.")
+      setError(data.message || "Invalid credentials")
     }
-
-    setLoading(false)
+  } catch (err) {
+    setError("Something went wrong")
   }
+
+  setLoading(false)
+}
 
   const handleLogout = () => {
     clearAdminSession()
